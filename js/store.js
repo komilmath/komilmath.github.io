@@ -7,6 +7,13 @@ const modOf = (a, i) => twoMods(a) && i >= TESTS[a.id].split ? 2 : 1, qnum = (a,
 const qlabel = (a, i) => twoMods(a) ? `M${modOf(a, i)}-${qnum(a, i)}` : i + 1;
 const modHead = (a, i) => twoMods(a) && (i === 0 || i === TESTS[a.id].split) ? (([x, y]) => `<h2 class="sub modh">Module ${modOf(a, i)}<small>${x} of ${y} correct</small></h2>`)(modScore(a, modOf(a, i))) : '';
 const modScore = (a, n) => { const r = a.r.filter((_, i) => modOf(a, i) === n); return [r.reduce((x, y) => x + y, 0), r.length]; };
+// Estimated SAT Math score by number of mistakes (wrong or empty): 0 = 800, 1 = 790, ... 7 = 720, ... 44 = 200.
+// College Board does not publish an exact table for the digital SAT. Change the numbers here for a stricter or softer scale.
+const SCORES = [800, 790, 780, 770, 750, 740, 730, 720, 710, 700, 690, 680, 670, 660, 650,
+  640, 630, 620, 610, 600, 590, 580, 570, 550, 540, 520, 510, 490, 480, 460,
+  450, 430, 410, 400, 380, 360, 340, 320, 300, 280, 260, 240, 220, 200, 200];
+const satScore = a => twoMods(a) ? SCORES[a.total - a.ok] : null;      // null = not a full test, so no SAT score
+const scoreNum = a => satScore(a) ? `<b>${satScore(a)}<small> / 800</small></b>` : `<b>${a.ok}<small> of ${a.total}</small></b>`;
 const size = t => t.split ? `2 modules, ${t.q.length} questions, ${t.min} minutes` : `${t.q.length} questions, ${t.min} minutes`;
 const DOM = { alg: 'Algebra', adv: 'Advanced Math', psda: 'Problem-Solving and Data', geo: 'Geometry and Trigonometry' };
 const LEVEL = { E: 'Easy', M: 'Medium', H: '700+' };
