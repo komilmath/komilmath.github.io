@@ -75,7 +75,7 @@ const VIEWS = {
 
   tests() {
     const card = t => { const b = best(t.id), run = S.run?.id === t.id, w = t.kind === 'topic' ? +t.id.slice(6) : 0;
-      return `<article class="tbox ${t.kind}">${w ? `<div class="curve">${curve(w)}</div>` : ''}<h3>${esc(t.title)}</h3><p>${size(t)}</p>${b ? `<p class="best"><i class="meter"><u style="width:${100 * b.ok / b.total}%"></u></i>Best ${b.ok} of ${b.total}</p>` : ''}<button class="pill ${t.kind === 'diag' ? 'light' : run ? 'dark' : 'line'}" data-act="${run ? 'resume' : 'open-' + t.id}"><span>${run ? 'Continue' : b ? 'Take again' : 'Start'}</span><b>${ICON.go}</b></button></article>`; };
+      return `<article class="tbox ${t.kind}">${w ? `<div class="curve">${curve(w)}</div>` : ''}<h3>${esc(t.title)}</h3><p>${size(t)}</p>${b ? `<p class="best"><i class="meter"><u style="width:${100 * b.ok / b.total}%"></u></i>Best ${satScore(b) ? `${satScore(b)} / 800` : `${b.ok} of ${b.total}`}</p>` : ''}<button class="pill ${t.kind === 'diag' ? 'light' : run ? 'dark' : 'line'}" data-act="${run ? 'resume' : 'open-' + t.id}"><span>${run ? 'Continue' : b ? 'Take again' : 'Start'}</span><b>${ICON.go}</b></button></article>`; };
     const by = k => C.tests.filter(t => t.kind === k).map(card).join('');
     return shell('tests', `<div class="phead"><h1>Tests</h1><p>All tests are timed and save as you go, so you can close the page and continue later.</p></div>
     <div class="diagband"><img src="img/hero.jpg" alt="">${by('diag')}</div>
@@ -111,7 +111,7 @@ const VIEWS = {
     const l = S.attempts.slice().reverse();
     return shell('results', `<div class="phead"><h1>Results</h1><p>Open any test to see each question with its solution.</p></div>
     ${l.length ? `<div class="two"><article class="card"><h2>Accuracy by domain</h2>${bars()}</article><article class="card"><h2>Scores over time</h2><div class="trend">${S.attempts.slice(-12).map(a => `<a href="#result-${a.k}" title="${esc(a.title)}, ${a.ok} of ${a.total}"><b>${Math.round(100 * a.ok / a.total)}%</b><i style="height:${Math.max(4, 100 * a.ok / a.total)}%"></i><small>${fmt(new Date(a.at))}</small></a>`).join('')}</div></article></div>
-    <div class="rlist">${l.map(a => `<a class="card" href="#result-${a.k}"><div><h3>${esc(a.title)}</h3><p>${fmt(new Date(a.at))}, ${Math.max(1, Math.round(a.secs / 60))} min</p></div><div class="misses">${a.q.map((id, i) => a.r[i] ? '' : `<span>${qlabel(a, i)}</span>`).filter(Boolean).slice(0, 8).join('')}${a.total - a.ok > 8 ? `<span class="more">+${a.total - a.ok - 8}</span>` : ''}</div><b>${a.ok}<small> of ${a.total}</small></b></a>`).join('')}</div>`
+    <div class="rlist">${l.map(a => `<a class="card" href="#result-${a.k}"><div><h3>${esc(a.title)}</h3><p>${fmt(new Date(a.at))}, ${Math.max(1, Math.round(a.secs / 60))} min${satScore(a) ? `, ${plural(a.total - a.ok, 'mistake')}` : ''}</p></div><div class="misses">${a.q.map((id, i) => a.r[i] ? '' : `<span>${qlabel(a, i)}</span>`).filter(Boolean).slice(0, 8).join('')}${a.total - a.ok > 8 ? `<span class="more">+${a.total - a.ok - 8}</span>` : ''}</div>${scoreNum(a)}</a>`).join('')}</div>`
       : `<div class="card empty"><div class="curve">${curve(16)}</div><h2>No finished tests yet</h2><p>Your scores, mistakes and solutions will appear here after your first test.</p><button class="pill dark" data-act="open-diagnostic"><span>Take the diagnostic</span><b>${ICON.go}</b></button></div>`}`);
   },
 
@@ -124,12 +124,20 @@ const VIEWS = {
       place = `<article class="card night next"><h2>Your group: ${g}</h2><p>${p} This is a starting estimate, not an SAT score.</p><a class="pill light" href="#course"><span>Open the course</span><b>${ICON.go}</b></a></article>`; }
     const only = UI.onlyWrong, miss = a.total - a.ok;
     return shell('results', `<a class="link" href="#results">${ICON.back} Results</a><div class="phead"><h1>${esc(a.title)}</h1><p>${fmt(new Date(a.at))}, ${plural(Math.max(1, Math.round(a.secs / 60)), 'minute')}</p></div>
-    <div class="two"><article class="card score"><b>${a.ok}<small> of ${a.total}</small></b><div>${twoMods(a) ? `<div class="mods">${[1, 2].map(n => { const [x, y] = modScore(a, n); return `<div class="barrow"><span>Module ${n}</span><i class="meter"><u style="width:${100 * x / y}%"></u></i><b>${x}/${y}</b></div>`; }).join('')}</div>` : ''}${Object.entries(by).map(([d, [x, y]]) => `<div class="barrow"><span>${DOM[d]}</span><i class="meter"><u style="width:${100 * x / y}%"></u></i><b>${x}/${y}</b></div>`).join('')}</div></article>
+    ${report(a)}<div class="two"><article class="card score ${satScore(a) ? 'plain' : ''}">${satScore(a) ? '' : `<b>${a.ok}<small> of ${a.total}</small></b>`}<div>${twoMods(a) ? `<div class="mods">${[1, 2].map(n => { const [x, y] = modScore(a, n); return `<div class="barrow"><span>Module ${n}</span><i class="meter"><u style="width:${100 * x / y}%"></u></i><b>${x}/${y}</b></div>`; }).join('')}</div>` : ''}${Object.entries(by).map(([d, [x, y]]) => `<div class="barrow"><span>${DOM[d]}</span><i class="meter"><u style="width:${100 * x / y}%"></u></i><b>${x}/${y}</b></div>`).join('')}</div></article>
     ${place || `<article class="card night next"><h2>${miss ? `Fix ${plural(miss, 'mistake')}` : 'Nothing to fix'}</h2><p>${miss ? 'Solve the questions you missed again, without the clock.' : 'Every answer was correct. Move on to the next test.'}</p>${miss ? `<button class="pill light" data-act="redo-${a.k}"><span>Practice these</span><b>${ICON.go}</b></button>` : `<a class="pill light" href="#tests"><span>See the tests</span><b>${ICON.go}</b></a>`}</article>`}</div>
     <div class="seg filter" role="group"><button data-act="allq" aria-pressed="${!only}">All ${a.total}</button><button data-act="wrongq" aria-pressed="${only}">Missed ${miss}</button></div>
     <div class="review">${a.q.map((id, i) => modHead(a, i) + (only && a.r[i] ? '' : reviewItem(QBY[id], qnum(a, i) - 1, a.a[i], a.r[i]))).join('')}</div>`);
   }
 };
+// The score card of a full test, on the 200 to 800 scale.
+function report(a) {
+  const s = satScore(a); if (!s) return '';
+  const miss = a.total - a.ok, empty = a.a.filter(x => !x).length;
+  return `<article class="card report"><div><h2>SAT Math score</h2><b class="big">${s}<small> / 800</small></b><div class="scale" aria-hidden="true"><i style="width:${(s - 200) / 6}%"></i></div><p class="ends" aria-hidden="true"><span>200</span><span>800</span></p></div>
+  <dl><div><dt>Questions</dt><dd>${a.total}</dd></div><div><dt>Correct</dt><dd class="good">${a.ok}</dd></div><div><dt>${miss === 1 ? 'Mistake' : 'Mistakes'}</dt><dd class="${miss ? 'wrong' : ''}">${miss}</dd>${empty ? `<small>${empty} left empty</small>` : ''}</div></dl>
+  <p class="note">This is an estimated score. The real SAT also looks at how difficult each question is, so your real score can be a little higher or lower.</p></article>`;
+}
 function reviewItem(q, i, given, ok, who = 'You', secs) {
   return `<article class="card"><header><b class="${ok ? 'ok' : 'no'}">${i + 1}</b><span>${esc(q.t)}</span><small>${secs == null ? '' : secs + ' s, '}${LEVEL[q.l]}</small></header>${lines(q.s)}
   ${q.o ? `<ul class="opts small">${q.o.map((o, j) => { const L = 'ABCD'[j]; return `<li class="${L === q.a ? 'ok' : L === given ? 'no' : ''}"><div><b>${L}</b><span>${m(o)}</span></div></li>`; }).join('')}</ul>` : ''}
