@@ -180,3 +180,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 /* two-module tests */
 .brk>section{display:grid;gap:16px;align-content:center;justify-items:center;text-align:center;padding:40px 20px}.brk h1{font-size:clamp(30px,4.5vw,46px)}.brk p{max-width:52ch}.brk .pill{margin-top:12px}
 .mods{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}.modh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:18px 0 2px}.modh small{font:400 16px var(--body);color:var(--soft)}.misses span{padding:0 8px;border-radius:99px}
+
+/* SAT score card */
+.report{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 56px;align-items:center;margin-bottom:16px}.report h2{margin-bottom:6px}.report .big{display:block;font:400 clamp(72px,11vw,112px)/1 var(--head)}.report .big small{font:400 24px var(--body);color:var(--soft)}
+.scale{height:12px;border-radius:99px;background:var(--stone);margin-top:18px;overflow:hidden}.scale i{display:block;height:100%;border-radius:99px;background:var(--copper)}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:6px}
+.report dl{display:grid;margin:0}.report dl div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}.report dl div:last-child{border:0}.report dd{margin:0;font:400 34px/1 var(--head)}.report dd.good{color:var(--ok)}.report dd.wrong{color:var(--no)}.report dl small{grid-column:1/-1;font-size:14px;color:var(--soft);margin-top:4px}
+.report .note{grid-column:1/-1;font-size:15px;color:var(--soft)}.score.plain{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.report{grid-template-columns:minmax(0,1fr);gap:14px}}
