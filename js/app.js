@@ -19,12 +19,14 @@ function render() {
 }
 const signIn = () => { if (USER) return enter(); route() === 'signin' ? render() : location.hash = 'signin'; };
 function signInPage() {
-  return `<section class="signin"><img src="img/hero.jpg" alt="Three stone arches above a stair, beside a calm lake at sunset">
-  <div><header><a class="brand" href="#home">${LOGO}</a><a class="link" href="#home">${ICON.back} Home</a></header>
-    <div class="ask"><h1>Your next step is waiting</h1><p>Sign in to open your course, your homework and your results.</p>
-      ${Auth.failed ? '<p class="warn">Google sign-in could not load. Check your connection and refresh the page.</p>' : ''}
-      <button class="google" data-act="google" ${Auth.failed ? 'disabled' : ''}>${Auth.live ? '<i><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20"></i>' : ''}Continue with Google</button></div>
-    <p class="fine">New here? The same button creates your account. Your teacher can see your progress.</p></div></section>`;
+  const g = Auth.live ? '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20">' : ICON.go;
+  return `<section class="signin"><img class="bg" src="img/stairs.svg" alt="A stone staircase rising out of still water toward the moon at dusk, its steps marked 400 to 800">
+  <div class="veil" aria-hidden="true"></div>
+  <header><a class="brand" href="#home">${LOGO}</a><nav aria-label="Pages"><a href="#course">Course</a><a href="#tests">Tests</a><a href="#words">Words</a><a href="#home">${ICON.back} Home</a></nav></header>
+  <div class="ask"><small class="eyebrow">SAT Math · from zero to 700+</small><h1>Your next step<br>is <em>waiting.</em></h1><p>Sign in to open your course, your homework and your results.</p>
+    ${Auth.failed ? '<p class="warn">Google sign-in could not load. Check your connection and refresh the page.</p>' : ''}
+    <button class="google" data-act="google" ${Auth.failed ? 'disabled' : ''}><i>${g}</i><span>Continue with Google</span></button></div>
+  <footer><p class="fine">New here? The same button creates your account. Your teacher can see your progress.</p><span class="goal"><b>700+</b>January to May</span></footer></section>`;
 }
 function enter() {
   closeModal(); const to = after || (USER.teacher ? 'students' : 'dashboard'); after = null;
