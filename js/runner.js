@@ -79,8 +79,31 @@ function finish() {
   S.attempts.push({ k, id: R.id, title: R.title, at: Date.now(), secs: Math.round(R.secs), q: R.q, a: R.q.map(id => R.a[id] || ''), t: R.q.map(id => Math.round(R.t?.[id] || 0)), r, ok: r.reduce((x, y) => x + y, 0), total: r.length });
   R = S.run = null; UI.onlyWrong = false; save(true); location.hash = 'result-' + k;
 }
-const FORMULAS = [['Circle', 'A = πr²', 'C = 2πr'], ['Rectangle', 'A = lw'], ['Triangle', 'A = (1/2)bh'], ['Right triangle', 'c² = a² + b²'], ['30°-60°-90° triangle', 'sides x, x√3, 2x'], ['45°-45°-90° triangle', 'sides s, s, s√2'], ['Box', 'V = lwh'], ['Cylinder', 'V = πr²h'], ['Sphere', 'V = (4/3)πr³'], ['Cone', 'V = (1/3)πr²h'], ['Pyramid', 'V = (1/3)lwh']];
-const formulas = () => modal(`<h2>Formulas</h2><dl class="forms">${FORMULAS.map(f => `<div><dt>${f[0]}</dt>${f.slice(1).map(x => `<dd>${m(x)}</dd>`).join('')}</div>`).join('')}</dl><p>A circle has 360 degrees, or 2π radians. The angles of a triangle add up to 180 degrees.</p><button class="link" data-act="close">Close</button>`);
+// Reference sheet: drawn figures in the course colours, English and Uzbek names
+const FG = (w, body) => `<svg viewBox="0 0 ${w} 100" aria-hidden="true" class="rf">${body}</svg>`;
+const FT = (x, y, s, c = '') => `<text x="${x}" y="${y}" class="${c}">${s}</text>`;
+const FRM = (x, y, dx, dy) => `<path class="thin" d="M${x + dx} ${y}V${y + dy}H${x}"/>`;   // right-angle mark
+const FORMULAS = [
+  { n: 'Circle', u: 'Aylana', f: ['A = πr²', 'C = 2πr'], g: FG(140, `<circle cx="70" cy="50" r="36" class="fill"/><path class="k" d="M70 50H106"/><circle cx="70" cy="50" r="2.6" class="dot"/>${FT(86, 44, 'r', 'kt')}`) },
+  { n: 'Rectangle', u: 'To‘g‘ri to‘rtburchak', f: ['A = ℓw'], g: FG(140, `<rect x="24" y="30" width="92" height="44" class="fill"/>${FT(70, 22, 'ℓ')}${FT(124, 56, 'w')}`) },
+  { n: 'Triangle', u: 'Uchburchak', f: ['A = (1/2)bh'], g: FG(140, `<path class="fill" d="M16 80H124L52 20Z"/><path class="k dash" d="M52 20V80"/>${FRM(52, 80, 7, -7)}${FT(58, 56, 'h', 'kt')}${FT(70, 96, 'b')}`) },
+  { n: 'Pythagorean theorem', u: 'Pifagor teoremasi', f: ['c² = a² + b²'], g: FG(140, `<path class="fill" d="M26 82H118L26 20Z"/>${FRM(26, 82, 9, -9)}${FT(72, 97, 'a')}${FT(14, 55, 'b')}${FT(78, 46, 'c')}`) },
+  { n: 'Special right triangles', u: 'Maxsus to‘g‘ri burchakli uchburchaklar', wide: 1, f: ['30°-60°-90°: x, x√3, 2x', '45°-45°-90°: s, s, s√2'],
+    g: FG(260, `<path class="fill" d="M12 80H116V20Z"/>${FRM(116, 80, -8, -8)}${FT(42, 75, '30°', 'kt sm')}${FT(104, 38, '60°', 'kt sm')}${FT(56, 42, '2x')}${FT(127, 54, 'x')}${FT(64, 96, 'x√3')}
+      <path class="fill" d="M162 80H222L162 20Z"/>${FRM(162, 80, 8, -8)}${FT(175, 47, '45°', 'kt sm')}${FT(199, 73, '45°', 'kt sm')}${FT(150, 54, 's')}${FT(192, 96, 's')}${FT(206, 44, 's√2')}`) },
+  { v: 1, n: 'Rectangular prism', u: 'Parallelepiped', f: ['V = ℓwh'], g: FG(140, `<path class="fill" d="M22 42H92V84H22Z"/><path class="fill2" d="M22 42L44 26H114L92 42Z"/><path class="fill2" d="M92 42L114 26V68L92 84Z"/><path class="dash thin" d="M22 84L44 68H114M44 68V26"/>${FT(57, 97, 'ℓ')}${FT(110, 84, 'w')}${FT(122, 50, 'h')}`) },
+  { n: 'Cylinder', u: 'Silindr', f: ['V = πr²h'], g: FG(140, `<path class="fill" d="M36 24V76A34 9 0 0 0 104 76V24"/><ellipse cx="70" cy="24" rx="34" ry="9" class="fill2"/><path class="dash thin" d="M36 76A34 9 0 0 1 104 76"/><path class="k" d="M70 24H104"/><circle cx="70" cy="24" r="2.4" class="dot"/>${FT(88, 9, 'r', 'kt')}${FT(112, 56, 'h')}`) },
+  { n: 'Sphere', u: 'Shar', f: ['V = (4/3)πr³'], g: FG(140, `<circle cx="70" cy="50" r="38" class="fill"/><path class="thin" d="M32 50A38 10 0 0 0 108 50"/><path class="dash thin" d="M32 50A38 10 0 0 1 108 50"/><path class="k" d="M70 50L104 34"/><circle cx="70" cy="50" r="2.4" class="dot"/>${FT(84, 36, 'r', 'kt')}`) },
+  { n: 'Cone', u: 'Konus', f: ['V = (1/3)πr²h'], g: FG(140, `<path class="fill" d="M70 12L34 80A36 9 0 0 0 106 80Z"/><path class="dash thin" d="M34 80A36 9 0 0 1 106 80"/><path class="k dash" d="M70 12V80"/><path class="k" d="M70 80H106"/>${FRM(70, 80, 6, -6)}${FT(60, 54, 'h', 'kt')}${FT(88, 96, 'r', 'kt')}`) },
+  { n: 'Pyramid', u: 'Piramida', f: ['V = (1/3)ℓwh'], g: FG(140, `<path class="fill" d="M70 12L20 82H94Z"/><path class="fill2" d="M70 12L94 82L120 64Z"/><path class="dash thin" d="M20 82L46 64H120M46 64L70 12"/><path class="k dash" d="M70 12V73"/>${FT(60, 50, 'h', 'kt')}${FT(55, 97, 'ℓ')}${FT(114, 82, 'w')}`) }];
+const FACTS = [['360°', 'degrees of arc in a circle', 'aylanadagi yoy gradusi'], ['2π', 'radians of arc in a circle', 'aylanadagi yoy radiani'], ['180°', 'sum of the angles of a triangle', 'uchburchak burchaklari yig‘indisi']];
+const fm = x => m(x).replace(/\((<span class="fr">.*?<\/span><\/span>)\)/g, '$1');
+const fcard = f => `<figure class="${f.wide ? 'wide' : ''}">${f.g}<figcaption><b>${f.n}</b><span>${f.u}</span>${f.f.map(x => `<em>${fm(x)}</em>`).join('')}</figcaption></figure>`;
+const formulas = () => { const vi = FORMULAS.findIndex(f => f.v); modal(`<header class="refh"><small>Reference sheet</small><h2>Formulas</h2></header>
+  <h3 class="refs">Area and triangles <span>Yuza va uchburchaklar</span></h3><div class="ref area">${FORMULAS.slice(0, vi).map(fcard).join('')}</div>
+  <h3 class="refs">Volume <span>Hajm</span></h3><div class="ref vol">${FORMULAS.slice(vi).map(fcard).join('')}</div>
+  <div class="facts">${FACTS.map(([a, b, c]) => `<div><strong>${a}</strong><span>${b}</span><small>${c}</small></div>`).join('')}</div>
+  <button class="link" data-act="close">Close</button>`); $('.modal').classList.add('sheet'); };
 
 // ---------- word quiz ----------
 let WQ = null;
