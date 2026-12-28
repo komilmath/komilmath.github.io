@@ -33,7 +33,7 @@ const VIEWS = {
     const task = S.run ? { t: TESTS[S.run.id]?.title || S.run.title, p: `${Object.values(S.run.a).filter(Boolean).length} of ${S.run.q.length} answered.`, b: 'Continue', act: 'resume' }
       : !diag ? { t: 'Take the diagnostic', p: '30 questions, 60 minutes. It shows which group to start in.', b: 'Open the test', act: 'open-diagnostic' }
       : nextLesson >= 0 ? { t: w.t.lessons[nextLesson].t, p: `Step ${w.n}, part ${nextLesson + 1} of ${w.t.lessons.length}.`, b: 'Open the lesson', href: `#topic-${w.t.n}` }
-      : w.t ? { t: `${w.title} test`, p: '20 questions, 30 minutes. All lessons are done.', b: 'Open the test', act: 'open-topic-' + w.t.n }
+      : w.t ? { t: `${w.title} test`, p: '40 questions, 60 minutes. All lessons are done.', b: 'Open the test', act: 'open-topic-' + w.t.n }
       : { t: w.title, p: 'Full timed tests before the exam.', b: 'See the tests', href: '#tests' };
     return shell('dashboard', `
     <section class="welcome"><img src="img/hero.jpg" alt=""><div><p>${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hi}${USER.name ? ', ' + esc(USER.name.split(' ')[0]) : ''}</h1><p>${cls ? `${+cls.date === +today() ? 'Today' : cls.n === 1 ? `Starts in ${plural(d, 'day')}` : `Next, ${cls.date.toLocaleDateString('en-GB', { weekday: 'long' })}`}: lesson ${cls.n} of ${LESSONS.length}, ${cls.title.toLowerCase()}${cls.parts > 1 ? ` (${cls.part} of ${cls.parts})` : ''}.` : ''}${left > 0 ? ` SAT in ${plural(left, 'day')}.` : left === 0 ? 'Today is the SAT. Good luck!' : ''}</p></div></section>
@@ -69,7 +69,7 @@ const VIEWS = {
     </div>
     <div class="two"><article class="card" lang="uz"><h2>Desmos va tezkor usullar</h2>${t.tips.map(x => `<h3>${m(x[0])}</h3><p>${m(x[1])}</p>`).join('')}</article>
     <article class="card" lang="uz"><h2>Ko‘p uchraydigan xatolar</h2>${t.traps.map(x => `<h3>${m(x[0])}</h3><p>${m(x[1])}</p>`).join('')}</article></div>
-    <div class="two"><article class="card night next"><h2>Topic test</h2><p>20 questions, 30 minutes. ${b ? `Your best: ${b.ok} of ${b.total}.` : 'With 16 correct you are ready for the next topic.'}</p><button class="pill light" data-act="open-${T.id}"><span>${b ? 'Take it again' : 'Open the test'}</span><b>${ICON.go}</b></button></article>
+    <div class="two"><article class="card night next"><h2>Topic test</h2><p>40 questions, 60 minutes. ${b ? `Your best: ${b.ok} of ${b.total}.` : 'With 32 correct you are ready for the next topic.'}</p><button class="pill light" data-act="open-${T.id}"><span>${b ? 'Take it again' : 'Open the test'}</span><b>${ICON.go}</b></button></article>
     <article class="card next"><h2>Words for this topic</h2><p>${t.terms.length + t.phrases.length} terms and SAT phrases. You know ${known} of ${t.terms.length} terms.</p><button class="pill line" data-act="cards-${n}"><span>Open flashcards</span><b>${ICON.go}</b></button></article></div>`);
   },
 
