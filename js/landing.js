@@ -55,7 +55,7 @@ function landing() {
   <ol class="rhythm">
     <li><h3>Words first</h3><p>About 20 key terms and the phrases the SAT uses to ask about them, in English and Uzbek.</p><em>Before the lesson</em></li>
     <li><h3>Six short lessons</h3><p>Rule, example, practice. Then the Desmos shortcuts and the traps that cost points.</p><em>In class, two or three lessons</em></li>
-    <li><h3>Topic test</h3><p>20 questions in three levels: basic, 550–650 and 700+. With 16 correct you are ready to move on.</p><em>At home, after the last lesson</em></li>
+    <li><h3>Topic test</h3><p>40 questions in three levels: basic, 550–650 and 700+. With 32 correct you are ready to move on.</p><em>At home, after the last lesson</em></li>
     <li><h3>Fix the mistakes</h3><p>Every wrong answer waits in your bank with its solution until you solve it.</p><em>At the weekend</em></li>
   </ol>
 </section>
@@ -65,7 +65,7 @@ function landing() {
   <div class="testrow">
     <button class="tcard photo" data-act="enter-diagnostic"><strong>Diagnostic</strong><span>30 questions, 60 minutes. Tells you which group to start in.</span></button>
     <button class="tcard night" data-act="enter-tests"><i class="curve">${curve(15)}</i><strong>Eleven practice tests, two hard tests</strong><span>Two modules of 22 questions, 35 minutes each: the size and pace of the real SAT Math section. The hard tests are at 700+ level.</span></button>
-    <button class="tcard clay" data-act="enter-tests"><i class="curve">${curve(8)}</i><strong>Fourteen topic tests</strong><span>20 questions each, one for each topic.</span></button>
+    <button class="tcard clay" data-act="enter-tests"><i class="curve">${curve(8)}</i><strong>Fourteen topic tests</strong><span>40 questions each, one for each topic.</span></button>
   </div>
 </section>
 
