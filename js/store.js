@@ -149,7 +149,7 @@ function merge(a, b) {
 // ---------- homework ----------
 // { id, kind: 'test' | 'questions' | 'lessons', ref: test id or topic number, n: how many questions, at: when it was set, due: 'YYYY-MM-DD' }
 let HW = [];
-const hwTitle = h => h.kind === 'test' ? (TESTS[h.ref]?.kind === 'topic' ? `Topic test: ${TESTS[h.ref].title}` : TESTS[h.ref]?.title) : h.kind === 'questions' ? `${h.n} questions: ${C.themes[h.ref - 1].title}` : `All lessons: ${C.themes[h.ref - 1].title}`;
+const hwTitle = h => h.kind === 'test' ? (TESTS[h.ref]?.kind === 'topic' ? `Topic test: ${TESTS[h.ref].title}` : TESTS[h.ref]?.kind === 'topic2' ? `Topic test 2: ${TESTS[h.ref].title}` : TESTS[h.ref]?.title) : h.kind === 'questions' ? `${h.n} questions: ${C.themes[h.ref - 1].title}` : `All lessons: ${C.themes[h.ref - 1].title}`;
 const answered = a => a.a.filter(Boolean).length;
 function hwState(h, s = S) {
   let have = 0, need = 1;
