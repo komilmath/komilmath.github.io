@@ -36,7 +36,7 @@ const VIEWS = {
       : w.t ? { t: `${w.title} test`, p: '40 questions, 60 minutes. All lessons are done.', b: 'Open the test', act: 'open-topic-' + w.t.n }
       : { t: w.title, p: 'Full timed tests before the exam.', b: 'See the tests', href: '#tests' };
     return shell('dashboard', `
-    <section class="welcome"><img src="img/hero.jpg" alt=""><div><p>${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hi}${USER.name ? ', ' + esc(USER.name.split(' ')[0]) : ''}</h1><p>${cls ? `${+cls.date === +today() ? 'Today' : cls.n === 1 ? `Starts in ${plural(d, 'day')}` : `Next, ${cls.date.toLocaleDateString('en-GB', { weekday: 'long' })}`}: lesson ${cls.n} of ${LESSONS.length}, ${cls.title.toLowerCase()}${cls.parts > 1 ? ` (${cls.part} of ${cls.parts})` : ''}.` : ''}${left > 0 ? ` SAT in ${plural(left, 'day')}.` : left === 0 ? 'Today is the SAT. Good luck!' : ''}</p></div></section>
+    <section class="welcome"><img src="img/stairs.svg" alt=""><div><p>${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${hi}${USER.name ? ', ' + esc(USER.name.split(' ')[0]) : ''}</h1><p>${cls ? `${+cls.date === +today() ? 'Today' : cls.n === 1 ? `Starts in ${plural(d, 'day')}` : `Next, ${cls.date.toLocaleDateString('en-GB', { weekday: 'long' })}`}: lesson ${cls.n} of ${LESSONS.length}, ${cls.title.toLowerCase()}${cls.parts > 1 ? ` (${cls.part} of ${cls.parts})` : ''}.` : ''}${left > 0 ? ` SAT in ${plural(left, 'day')}.` : left === 0 ? 'Today is the SAT. Good luck!' : ''}</p></div></section>
     <div class="dash">
       <article class="card night next"><h2>${m(task.t)}</h2><p>${esc(task.p)}</p>${task.href ? `<a class="pill light" href="${task.href}"><span>${task.b}</span><b>${ICON.go}</b></a>` : `<button class="pill light" data-act="${task.act}"><span>${task.b}</span><b>${ICON.go}</b></button>`}</article>
       <article class="card figs"><div><b>${s.done}</b><span>of ${s.total} questions answered</span></div><div><b>${s.pct == null ? '0' : s.pct}%</b><span>correct on the latest try</span></div><div><b>${streak()}</b><span>${streak() === 1 ? 'day' : 'days'} in a row</span></div></article>
@@ -57,7 +57,7 @@ const VIEWS = {
 
   topic(n) {
     const t = C.themes[n - 1]; if (!t) return VIEWS.course();
-    const T = TESTS['topic-' + n], b = best(T.id), at = UI.lesson[n] ?? Math.max(0, t.lessons.findIndex((_, i) => !lessonDone(n, i))), L = t.lessons[at];
+    const T = TESTS['topic-' + n], b = best(T.id), T2 = TESTS['topic2-' + n], b2 = T2 && best(T2.id), at = UI.lesson[n] ?? Math.max(0, t.lessons.findIndex((_, i) => !lessonDone(n, i))), L = t.lessons[at];
     const known = t.terms.filter(x => S.known[n + ':' + x[0]]).length;
     return shell('course', `<a class="link" href="#course">${ICON.back} Course</a>
     <div class="phead topic"><div class="curve">${curve(+n)}</div><div><h1>${esc(t.title)}</h1><p lang="uz">${m(t.sub)}</p></div></div>
@@ -70,18 +70,20 @@ const VIEWS = {
     <div class="two"><article class="card" lang="uz"><h2>Desmos va tezkor usullar</h2>${t.tips.map(x => `<h3>${m(x[0])}</h3><p>${m(x[1])}</p>`).join('')}</article>
     <article class="card" lang="uz"><h2>Ko‘p uchraydigan xatolar</h2>${t.traps.map(x => `<h3>${m(x[0])}</h3><p>${m(x[1])}</p>`).join('')}</article></div>
     <div class="two"><article class="card night next"><h2>Topic test</h2><p>40 questions, 60 minutes. ${b ? `Your best: ${b.ok} of ${b.total}.` : 'With 32 correct you are ready for the next topic.'}</p><button class="pill light" data-act="open-${T.id}"><span>${b ? 'Take it again' : 'Open the test'}</span><b>${ICON.go}</b></button></article>
-    <article class="card next"><h2>Words for this topic</h2><p>${t.terms.length + t.phrases.length} terms and SAT phrases. You know ${known} of ${t.terms.length} terms.</p><button class="pill line" data-act="cards-${n}"><span>Open flashcards</span><b>${ICON.go}</b></button></article></div>`);
+    <article class="card next"><h2>Words for this topic</h2><p>${t.terms.length + t.phrases.length} terms and SAT phrases. You know ${known} of ${t.terms.length} terms.</p><button class="pill line" data-act="cards-${n}"><span>Open flashcards</span><b>${ICON.go}</b></button></article></div>
+    ${T2 ? `<article class="card next more"><h2>Topic test 2</h2><p>20 new questions, 30 minutes, mostly medium and hard. ${b2 ? `Your best: ${b2.ok} of ${b2.total}.` : 'Extra practice after the first topic test.'}</p><button class="pill line" data-act="open-${T2.id}"><span>${b2 ? 'Take it again' : 'Open the test'}</span><b>${ICON.go}</b></button></article>` : ''}`);
   },
 
   tests() {
-    const card = t => { const b = best(t.id), run = S.run?.id === t.id, w = t.kind === 'topic' ? +t.id.slice(6) : 0;
+    const card = t => { const b = best(t.id), run = S.run?.id === t.id, w = t.kind === 'topic' ? +t.id.slice(6) : t.kind === 'topic2' ? +t.id.slice(7) : 0;
       return `<article class="tbox ${t.kind}">${w ? `<div class="curve">${curve(w)}</div>` : ''}<h3>${esc(t.title)}</h3><p>${size(t)}</p>${b ? `<p class="best"><i class="meter"><u style="width:${100 * b.ok / b.total}%"></u></i>Best ${satScore(b) ? `${satScore(b)} / 800` : `${b.ok} of ${b.total}`}</p>` : ''}<button class="pill ${t.kind === 'diag' ? 'light' : run ? 'dark' : 'line'}" data-act="${run ? 'resume' : 'open-' + t.id}"><span>${run ? 'Continue' : b ? 'Take again' : 'Start'}</span><b>${ICON.go}</b></button></article>`; };
     const by = k => C.tests.filter(t => t.kind === k).map(card).join('');
     return shell('tests', `<div class="phead"><h1>Tests</h1><p>All tests are timed and save as you go, so you can close the page and continue later.</p></div>
-    <div class="diagband"><img src="img/hero.jpg" alt="">${by('diag')}</div>
+    <div class="diagband"><img src="img/stairs.svg" alt="">${by('diag')}</div>
     <h2 class="sub">Practice tests</h2><p class="lead">Full SAT Math size, all four domains: two modules of 22 questions, 35 minutes each. Module 2 is harder, as on the real test for a high score.</p><div class="tgrid three">${by('practice')}</div>
-    <h2 class="sub">Hard tests</h2><p class="lead">All four domains at 700+ level in both modules. Take one after you score 36 or more of 44 on a practice test.</p><div class="tgrid three">${by('hard')}</div>
-    <h2 class="sub">Topic tests</h2><p class="lead">One for each topic, from basic to 700+.</p><div class="tgrid">${by('topic')}</div>`);
+    <h2 class="sub">Hard tests</h2><p class="lead">All four domains in both modules. Tests 1–2 are at 700+ level, and tests 3–9 are at 750–800 level. Take one after you score 36 or more of 44 on a practice test.</p><div class="tgrid three">${by('hard')}</div>
+    <h2 class="sub">Topic tests</h2><p class="lead">One for each topic, from basic to 700+.</p><div class="tgrid">${by('topic')}</div>
+    <h2 class="sub">Topic tests 2</h2><p class="lead">20 new questions for each topic, mostly medium and hard. Take one after topic test 1 for extra practice.</p><div class="tgrid">${by('topic2')}</div>`);
   },
 
   bank() {
