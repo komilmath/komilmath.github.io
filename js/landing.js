@@ -1,6 +1,6 @@
 // Public page.
-// Where each of the sixteen steps sits in the picture, in % of the full image.
-const STEP_AT = [[80.14,72.75],[79.2,71.27],[78.31,69.87],[77.47,68.55],[76.68,67.31],[75.93,66.12],[75.21,65],[74.54,63.93],[73.89,62.92],[73.28,61.95],[72.69,61.03],[72.13,60.15],[71.6,59.31],[71.09,58.5],[70.6,57.73],[70.13,56.99]];
+// Where each of the sixteen steps sits in img/stairs.svg, in % of the full image.
+const STEP_AT = [[80.24,71.53],[79.09,65.88],[78.05,61.03],[77.1,56.86],[76.25,53.25],[75.48,50.06],[74.78,47.17],[74.15,44.56],[73.58,42.2],[73.06,40.06],[72.59,38.12],[72.16,36.37],[71.78,34.78],[71.43,33.35],[71.12,32.05],[70.83,30.88]];
 const long = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 let heroWeek = 1, climbWeek = 1;
 const cta = (label, act, cls = '') => `<button class="pill dark ${cls}" data-act="${act}"><span>${label}</span><b>${ICON.go}</b></button>`;
@@ -10,7 +10,7 @@ function landing() {
   const d = daysToStart(), terms = C.themes.reduce((n, t) => n + t.terms.length + t.phrases.length, 0);
   return `
 <section class="hero" id="top">
-  <img class="scene" src="img/hero.jpg" alt="Three stone arches shaped like parabolas above a sixteen-step stair, beside a calm lake and mountains at sunset" fetchpriority="high">
+  <img class="scene" src="img/stairs.svg" alt="A sixteen-step stone staircase rising out of still water toward the moon at dusk" fetchpriority="high">
   <button class="step-dot" data-act="hero-next" aria-label="Go to the next step"><i></i><span></span></button>
   <header class="top">
     <a class="brand" href="#home">${LOGO}</a>
@@ -70,7 +70,7 @@ function landing() {
 </section>
 
 <section class="last">
-  <img src="img/hero.jpg" alt="" loading="lazy">
+  <img src="img/stairs.svg" alt="" loading="lazy">
   <div><h2>${d > 0 ? `The first lesson is on ${fmt(START)}` : 'Your first step takes one hour'}</h2><p>Sign in with Google, take the diagnostic and see where to start.</p>${cta(USER ? 'Open my course' : 'Sign in with Google', 'enter')}</div>
 </section>
 <footer><a class="brand" href="#home">${LOGO}</a><p>${window.SITE.contact ? `<a href="${esc(window.SITE.contact.url)}">${esc(window.SITE.contact.label)}</a>. ` : ''}SAT is a trademark of the College Board, which is not affiliated with this course and does not endorse it.</p></footer>`;
