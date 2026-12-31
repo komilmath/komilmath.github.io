@@ -88,7 +88,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'spr') { R.a[R.q[R.i]] = e.target.value.trim(); persist(); const c = $('[data-act=check]'); if (c) c.disabled = !e.target.value.trim(); }
   if (e.target.id === 'tfind') { TT.q = e.target.value; $('#tlist').innerHTML = studentRows(); }
-  if (e.target.id === 'wsearch') { UI.words.q = e.target.value; const k = UI.words.q.trim().toLowerCase(); $('#wlist').innerHTML = wordList(k ? deck(0).filter(x => (x.en + ' ' + x.uz).toLowerCase().includes(k)) : deck(UI.words.t)); }
+  if (e.target.id === 'wsearch') { UI.words.q = e.target.value; const k = UI.words.q.trim().toLowerCase(); $('#wlist').innerHTML = wordList(k ? deck(0).filter(x => (x.en + ' ' + x.uz + ' ' + x.ru).toLowerCase().includes(k)) : deck(UI.words.t)); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'tsort') { TT.sort = e.target.value; render(); }
