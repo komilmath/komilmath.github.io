@@ -207,3 +207,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .tbox.hard .pill{background:var(--mist);color:var(--paper)}
 .chip{color:var(--ink)}
 ::selection{background:rgba(227,185,124,.35)}
+
+/* Russian next to Uzbek */
+.gloss dd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px}.gloss dd [lang=ru]{font-size:14px;color:var(--soft)}
+.wl dd em{display:block;font-style:normal;color:var(--copper);font-size:15px;margin:1px 0 2px}
+.fcard em{font-style:normal;font-size:clamp(18px,2.4vw,24px);color:var(--copper);margin-top:-6px}
+.opts.small small{display:block;font-size:13px;color:var(--soft);margin-top:1px}
+@media(max-width:700px){.gloss dd{align-items:flex-start;text-align:left}}
