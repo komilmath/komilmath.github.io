@@ -20,7 +20,7 @@ function intro(id) {
   const t = TESTS[id], other = S.run && S.run.id !== id;
   modal(`<h2>${esc(t.title)}</h2><p>${t.split ? `Two modules, like the real SAT Math section: ${t.split} questions in ${t.min / 2} minutes, then ${t.q.length - t.split} harder questions in ${t.min / 2} minutes. After Module 1 you cannot go back to it.` : `${t.q.length} questions in ${t.min} minutes.`} The clock starts when you press Start and stops while the page is closed.</p>
   ${t.kind === 'diag' ? '<p>Work without a calculator. If you do not know an answer, leave it empty instead of guessing: this test only finds your starting point.</p><p lang="uz">Bilmasangiz, bo‘sh qoldiring. Taxmin qilmang.</p>' : '<p>A calculator is allowed on every question. For questions without options, type your answer.</p>'}
-  ${t.terms ? `<details><summary>Key words in this test</summary><dl class="gloss">${t.terms.map(w => `<div><dt>${esc(w[0])}</dt><dd lang="uz">${esc(w[1])}</dd></div>`).join('')}</dl></details>` : ''}
+  ${t.terms ? `<details><summary>Key words in this test</summary><dl class="gloss">${t.terms.map(w => `<div><dt>${esc(w[0])}</dt><dd><span lang="uz">${esc(w[1])}</span>${ru(w[0]) ? `<span lang="ru">${esc(ru(w[0]))}</span>` : ''}</dd></div>`).join('')}</dl></details>` : ''}
   ${other ? `<p class="warn">Starting this will discard your unfinished session, “${esc(S.run.title)}”.</p>` : ''}
   <div class="row"><button class="pill dark" data-act="go-${id}"><span>Start</span><b>${ICON.go}</b></button><button class="link" data-act="close">Not now</button></div>`);
 }
@@ -53,7 +53,7 @@ function runView() {
     <div class="tools"><button data-act="formulas">Formulas</button>${R.id === 'diagnostic' ? '' : calcButton()}</div></header>
   ${R.id === 'diagnostic' ? '' : '<div id="calcslot"></div>'}<div class="work ${q.o ? '' : 'spr'}"><section><div class="qtop"><b>${R.i - lo() + 1}</b><button data-act="mark" aria-pressed="${!!S.marks[q.id]}">${ICON.mark}<span>${S.marks[q.id] ? 'Marked' : 'Mark for review'}</span></button></div>
       <div class="stem">${lines(q.s)}</div>
-      ${q.w ? `<details class="tr" ${UI.terms ? 'open' : ''}><summary>Translate key words</summary><dl class="gloss">${q.w.map(w => `<div><dt>${esc(w[0])}</dt><dd lang="uz">${esc(w[1])}</dd></div>`).join('')}</dl></details>` : ''}</section>
+      ${q.w ? `<details class="tr" ${UI.terms ? 'open' : ''}><summary>Translate key words</summary><dl class="gloss">${q.w.map(w => `<div><dt>${esc(w[0])}</dt><dd><span lang="uz">${esc(w[1])}</span>${ru(w[0]) ? `<span lang="ru">${esc(ru(w[0]))}</span>` : ''}</dd></div>`).join('')}</dl></details>` : ''}</section>
     <section>${q.o ? `<ul class="opts">${q.o.map((o, j) => { const L = 'ABCD'[j], c = shown ? L === q.a ? 'ok' : L === a ? 'no' : '' : L === a ? 'sel' : ''; return `<li class="${c} ${cut.includes(L) ? 'cut' : ''}"><button data-pick="${L}" ${shown ? 'disabled' : ''} aria-pressed="${L === a}"><b>${L}</b><span>${m(o)}</span></button>${shown ? '' : `<button class="x" data-cut="${L}" aria-label="${cut.includes(L) ? 'Restore' : 'Cross out'} option ${L}" title="${cut.includes(L) ? 'Restore' : 'Cross out'}">${ICON.close}</button>`}</li>`; }).join('')}</ul>`
       : `<label class="sprl" for="spr">Your answer</label><input id="spr" inputmode="text" autocomplete="off" maxlength="9" value="${esc(a || '')}" ${shown ? 'disabled' : ''}><p class="hint">Type a number, decimal or fraction, for example 3/4 or −2.5.</p>`}
       ${shown ? `<div class="sol ${S.ans[q.id]?.ok ? 'ok' : 'no'}"><h3>${correct(q, a) ? 'Correct' : `Not this time. The answer is ${q.o ? q.a : m(q.a)}.`}</h3><div class="exp">${expl(q)}</div></div>` : ''}</section></div>
@@ -109,12 +109,12 @@ const formulas = () => { const vi = FORMULAS.findIndex(f => f.v); modal(`<header
 let WQ = null;
 function wquiz(n) {
   const all = deck(n), pick = shuffle(all.filter(x => !S.known[x.k])).concat(shuffle(all.filter(x => S.known[x.k]))).slice(0, 10);
-  WQ = { i: 0, ok: 0, picked: null, l: pick.map(c => { const wrong = [...new Set(shuffle(deck(0)).map(x => x.uz))].filter(u => u !== c.uz).slice(0, 3); return { c, o: shuffle([c.uz, ...wrong]) }; }) }; wqShow();
+  WQ = { i: 0, ok: 0, picked: null, l: pick.map(c => { const seen = new Set([c.uz]), wrong = shuffle(deck(0)).filter(x => !seen.has(x.uz) && seen.add(x.uz)).slice(0, 3), all = shuffle([c, ...wrong]); return { c, o: all.map(x => x.uz), r: all.map(x => x.ru) }; }) }; wqShow();
 }
 function wqShow() {
   if (WQ.i >= WQ.l.length) return modal(`<h2>${WQ.ok} of ${WQ.l.length} correct</h2><p>${WQ.ok === WQ.l.length ? 'Those words are now marked as known.' : 'The words you missed stay in your deck.'}</p><div class="row"><button class="pill dark" data-act="wquiz"><span>Another 10</span><b>${ICON.go}</b></button><button class="link" data-act="close">Done</button></div>`);
   const x = WQ.l[WQ.i], p = WQ.picked;
-  modal(`<p>Word ${WQ.i + 1} of ${WQ.l.length}</p><h2>${m(x.c.en)}</h2><ul class="opts small" lang="uz">${x.o.map((o, i) => `<li class="${p != null ? o === x.c.uz ? 'ok' : i === p ? 'no' : '' : ''}"><button data-wq="${i}" ${p != null ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${m(o)}</span></button></li>`).join('')}</ul>${p != null ? `<button class="pill dark" data-act="wqnext"><span>Next</span><b>${ICON.go}</b></button>` : ''}`);
+  modal(`<p>Word ${WQ.i + 1} of ${WQ.l.length}</p><h2>${m(x.c.en)}</h2><ul class="opts small" lang="uz">${x.o.map((o, i) => `<li class="${p != null ? o === x.c.uz ? 'ok' : i === p ? 'no' : '' : ''}"><button data-wq="${i}" ${p != null ? 'disabled' : ''}><b>${'ABCD'[i]}</b><span>${m(o)}${x.r && x.r[i] ? `<small lang="ru">${m(x.r[i])}</small>` : ''}</span></button></li>`).join('')}</ul>${p != null ? `<button class="pill dark" data-act="wqnext"><span>Next</span><b>${ICON.go}</b></button>` : ''}`);
 }
 
 // ---------- dialogs ----------
