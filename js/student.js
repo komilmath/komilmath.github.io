@@ -98,14 +98,14 @@ const VIEWS = {
 
   words() {
     const w = UI.words, all = deck(w.t), left = all.filter(x => !S.known[x.k]), c = (w.all ? all : left)[w.i % Math.max(1, (w.all ? all : left).length)];
-    const key = w.q.trim().toLowerCase(), list = key ? deck(0).filter(x => (x.en + ' ' + x.uz).toLowerCase().includes(key)) : all;
-    return shell('words', `<div class="phead"><h1>Words</h1><p>${deck(0).length} terms and SAT phrases, from English to Uzbek. You know ${deck(0).filter(x => S.known[x.k]).length}.</p></div>
+    const key = w.q.trim().toLowerCase(), list = key ? deck(0).filter(x => (x.en + ' ' + x.uz + ' ' + x.ru).toLowerCase().includes(key)) : all;
+    return shell('words', `<div class="phead"><h1>Words</h1><p>${deck(0).length} terms and SAT phrases, from English to Uzbek and Russian. You know ${deck(0).filter(x => S.known[x.k]).length}.</p></div>
     <div class="wtools"><label class="vh" for="wt">Topic</label><select id="wt"><option value="0">All topics</option>${C.themes.map(t => `<option value="${t.n}" ${w.t === t.n ? 'selected' : ''}>Topic ${t.n}: ${esc(t.title)}</option>`).join('')}</select>
       <button class="pill line" data-act="wquiz"><span>Quiz me on 10</span><b>${ICON.go}</b></button></div>
-    ${c ? `<div class="flash"><button class="fcard ${w.flip ? 'flip' : ''}" data-act="flip" aria-live="polite"><small>${w.flip ? 'O‘zbekcha' : 'English'}</small><strong lang="${w.flip ? 'uz' : 'en'}">${m(w.flip ? c.uz : c.en)}</strong>${w.flip && c.note ? `<span lang="uz">${m(c.note)}</span>` : `<span>${w.flip ? '' : 'Tap to see the meaning'}</span>`}</button>
+    ${c ? `<div class="flash"><button class="fcard ${w.flip ? 'flip' : ''}" data-act="flip" aria-live="polite"><small>${w.flip ? 'O‘zbekcha · Русский' : 'English'}</small><strong lang="${w.flip ? 'uz' : 'en'}">${m(w.flip ? c.uz : c.en)}</strong>${w.flip && c.ru ? `<em lang="ru">${m(c.ru)}</em>` : ''}${w.flip && c.note ? `<span lang="uz">${m(c.note)}</span>` : `<span>${w.flip ? '' : 'Tap to see the meaning'}</span>`}</button>
       <div class="row"><button class="pill line" data-act="again"><span>Still learning</span><b>${ICON.back}</b></button><button class="pill dark" data-act="know"><span>I know it</span><b>${ICON.check}</b></button></div><p class="cnt">${left.length} left in this deck</p></div>`
       : `<div class="flash"><div class="fcard"><strong>You know this whole deck</strong><span>Choose another topic, or go through these cards again.</span></div><div class="row"><button class="pill dark" data-act="wreset"><span>Start this deck again</span><b>${ICON.back}</b></button></div></div>`}
-    <h2 class="sub">Word list</h2><label class="vh" for="wsearch">Search words</label><input id="wsearch" type="search" placeholder="Search in English or Uzbek" value="${esc(w.q)}">
+    <h2 class="sub">Word list</h2><label class="vh" for="wsearch">Search words</label><input id="wsearch" type="search" placeholder="Search in English, Uzbek or Russian" value="${esc(w.q)}">
     <div id="wlist">${wordList(list)}</div>`);
   },
 
@@ -151,6 +151,6 @@ function bankPool() {
     (f.st === 'all' || (f.st === 'new' ? !S.ans[q.id] : f.st === 'miss' ? S.ans[q.id] && !S.ans[q.id].ok : S.marks[q.id])));
 }
 const DECKS = {};
-const deck = n => DECKS[n] ??= C.themes.filter(t => !n || t.n === n).flatMap(t => [...t.terms.map(x => ({ k: t.n + ':' + x[0], en: x[0], uz: x[1], note: x[2], n: t.n })), ...t.phrases.map(x => ({ k: t.n + ':' + x[0], en: x[0], uz: x[1], n: t.n }))]);
-const wordList = l => l.length ? `<dl class="wl">${l.map(x => `<div class="${S.known[x.k] ? 'known' : ''}"><dt>${m(x.en)}</dt><dd lang="uz"><b>${m(x.uz)}</b>${x.note ? `<span>${m(x.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '<p>No words match your search.</p>';
+const deck = n => DECKS[n] ??= C.themes.filter(t => !n || t.n === n).flatMap(t => [...t.terms.map(x => ({ k: t.n + ':' + x[0], en: x[0], uz: x[1], ru: ru(x[0]), note: x[2], n: t.n })), ...t.phrases.map(x => ({ k: t.n + ':' + x[0], en: x[0], uz: x[1], ru: ru(x[0]), n: t.n }))]);
+const wordList = l => l.length ? `<dl class="wl">${l.map(x => `<div class="${S.known[x.k] ? 'known' : ''}"><dt>${m(x.en)}</dt><dd><b lang="uz">${m(x.uz)}</b>${x.ru ? `<em lang="ru">${m(x.ru)}</em>` : ''}${x.note ? `<span>${m(x.note)}</span>` : ''}</dd></div>`).join('')}</dl>` : '<p>No words match your search.</p>';
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
