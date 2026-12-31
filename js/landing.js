@@ -113,6 +113,6 @@ function tryQ() {
   const q = QBY.t2B4, e = $('#tryq'); if (!e) return;
   const done = tryPick != null;
   e.innerHTML = `<div class="qcard"><div>${lines(q.s)}<ul class="opts">${q.o.map((o, i) => { const L = 'ABCD'[i], c = done ? L === q.a ? 'ok' : L === tryPick ? 'no' : '' : ''; return `<li class="${c}"><button data-try="${L}" ${done ? 'disabled' : ''}><b>${L}</b><span>${m(o)}</span></button></li>`; }).join('')}</ul></div>
-  <aside><h3>${done ? tryPick === q.a ? 'Correct' : `The answer is ${q.a}` : 'Key words'}</h3>${done ? `<div class="exp">${expl(q)}</div><button class="link" data-try="">Try again</button>` : `<dl class="gloss">${q.w.map(w => `<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd></div>`).join('')}</dl>`}</aside></div>`;
+  <aside><h3>${done ? tryPick === q.a ? 'Correct' : `The answer is ${q.a}` : 'Key words'}</h3>${done ? `<div class="exp">${expl(q)}</div><button class="link" data-try="">Try again</button>` : `<dl class="gloss">${q.w.map(w => `<div><dt>${esc(w[0])}</dt><dd><span lang="uz">${esc(w[1])}</span>${ru(w[0]) ? `<span lang="ru">${esc(ru(w[0]))}</span>` : ''}</dd></div>`).join('')}</dl>`}</aside></div>`;
 }
 const expl = q => q.e.split('\n').map(l => { const k = l.match(/^(Algebraik|Tez usul|Desmos|Kalkulyator): ?(.*)/s); return k ? `<p><strong>${k[1]}.</strong> ${m(k[2])}</p>` : `<p>${m(l)}</p>`; }).join('');
